@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-label="Correlation rule 100103 turns six scan alerts into one">
+<rect x="1" y="1" width="1198" height="328" rx="16" fill="#0d1117" stroke="#30363d"/>
+<text x="40" y="40" font-size="16" font-weight="700" fill="#e6edf3" style="font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">One Nmap scan: six level-5 signatures in, one level-10 alert out</text>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 97;300 97" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.05;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="62" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="83" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="83" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN NMAP -sS window 1024</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 57;300 57" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.09;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="102" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="123" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="123" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN Suspicious inbound to mySQL 3306</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 17;300 17" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.13;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="142" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="163" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="163" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN Suspicious inbound to MSSQL 1433</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 -23;300 -23" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.17;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="182" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="203" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="203" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN Suspicious inbound to Oracle SQL 1521</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 -63;300 -63" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.21;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="222" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="243" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="243" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN Suspicious inbound to PostgreSQL 5432</text></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 -103;300 -103" keyTimes="0;0.42;0.6;1" dur="7s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.25;0.5;0.62;1" dur="7s" repeatCount="indefinite"/>
+<rect x="40" y="262" width="462" height="32" rx="8" fill="#d29922" fill-opacity="0.12" stroke="#d29922" stroke-opacity="0.6"/>
+<text x="54" y="283" font-size="13" fill="#d29922" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100102</text>
+<text x="118" y="283" font-size="13" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">ET SCAN Potential VNC Scan 5800-5820</text></g><path d="M522 175 H730" stroke="#8b949e" stroke-width="2" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="0.8s" repeatCount="indefinite"/></path>
+<path d="M722 168 L734 175 L722 182 z" fill="#8b949e"/>
+<text x="626" y="160" text-anchor="middle" font-size="13" fill="#8b949e" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">5+ from one src_ip in 60 s</text>
+<text x="626" y="198" text-anchor="middle" font-size="13" fill="#8b949e" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">→ one alert, quiet 300 s</text><g><animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.6;0.66;0.95;1" dur="7s" repeatCount="indefinite"/>
+<rect x="760" y="138" width="400" height="74" rx="10" fill="#f85149" fill-opacity="0.14" stroke="#f85149" stroke-width="2"/>
+<text x="780" y="168" font-size="14" font-weight="700" fill="#f85149" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">100103 · level 10 · T1046</text>
+<text x="780" y="195" font-size="14" fill="#e6edf3" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">Port scan from 10.10.10.142</text></g>
+</svg>

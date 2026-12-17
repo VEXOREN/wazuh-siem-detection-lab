@@ -1,10 +1,26 @@
-# Wazuh SIEM Detection Lab
+<div align="center">
 
-A segmented VirtualBox SOC lab: a Kali attacker runs four attacks against Linux and Windows targets, and Wazuh collects host logs (agents + Sysmon) and network alerts (Suricata on OPNsense) in one place. Each attack is detected, mapped to MITRE ATT&CK and written up as an L1 triage report. One detection needed a custom decoder and a correlation rule, which are included in [`configs/`](configs).
+<img src="images/banner.svg" alt="Wazuh SIEM Detection Lab" width="100%"/>
+
+![Wazuh](https://img.shields.io/badge/Wazuh-4.14-58a6ff?style=for-the-badge&labelColor=0d1117)
+![Suricata](https://img.shields.io/badge/Suricata-IDS-d29922?style=for-the-badge&labelColor=0d1117)
+![OPNsense](https://img.shields.io/badge/OPNsense-26.7-d29922?style=for-the-badge&labelColor=0d1117)
+![Sysmon](https://img.shields.io/badge/Sysmon-SwiftOnSecurity-bc8cff?style=for-the-badge&labelColor=0d1117)
+![MITRE ATT&CK](https://img.shields.io/badge/MITRE_ATT%26CK-11_techniques-f85149?style=for-the-badge&labelColor=0d1117)
+
+**[Results](#results-at-a-glance)** · **[Topology](#topology)** · **[Scenarios](#1-ssh-brute-force-against-linux)** · **[Custom rules](#tuning-six-alerts-become-one)** · **[Configs](configs)** · **[Lessons](#lessons-learned)**
+
+</div>
+
+<br/>
+
+A segmented VirtualBox SOC lab. A Kali attacker runs four attacks against Linux and Windows targets, and Wazuh collects **host logs** (agents + Sysmon) and **network alerts** (Suricata on OPNsense) in one place. Each attack is detected, mapped to MITRE ATT&CK and written up as an L1 triage report. One detection needed a **custom decoder and a correlation rule**, both in [`configs/`](configs).
 
 It builds on my [Nmap detection homelab](https://github.com/VEXOREN/homelab-ids-nmap-detection), which set up the OPNsense segmentation and Suricata.
 
 **Skills shown:** SIEM deployment, agent enrollment, Sysmon, log pipelines (syslog to SIEM), custom decoders and detection rules, alert tuning and correlation, Windows event analysis, MITRE ATT&CK mapping, alert triage.
+
+<img src="images/stats.svg" alt="4 attack scenarios, 11 MITRE techniques, 4 custom rules, 6 to 1 alerts per scan" width="100%"/>
 
 ---
 
@@ -12,39 +28,19 @@ It builds on my [Nmap detection homelab](https://github.com/VEXOREN/homelab-ids-
 
 | # | Attack | Seen by | Key alert | Level | MITRE |
 |---|---|---|---|---|---|
-| 1 | SSH brute force (Hydra) against Linux | Wazuh agent | 40112 failures followed by a success | 12 | T1110.001, T1078 |
-| 2 | Backdoor admin account + encoded PowerShell on Windows | Wazuh agent + Sysmon | 60154 user added to Administrators | 12 | T1136.001, T1098, T1059.001, T1027 |
-| 3 | Nmap scan of the Linux target | Suricata on OPNsense | 100103 custom correlation rule | 10 | T1046 |
-| 4 | SMB password guessing (NetExec) against Windows | Wazuh agent | 60204 multiple logon failures, then 92652 network logon | 10 | T1110.001, T1078.003 |
+| 1 | SSH brute force (Hydra) against Linux | Wazuh agent | 40112 failures followed by a success | ![level 12](https://img.shields.io/badge/level-12-f85149?style=flat-square) | T1110.001, T1078 |
+| 2 | Backdoor admin account + encoded PowerShell on Windows | Wazuh agent + Sysmon | 60154 user added to Administrators | ![level 12](https://img.shields.io/badge/level-12-f85149?style=flat-square) | T1136.001, T1098, T1059.001, T1027 |
+| 3 | Nmap scan of the Linux target | Suricata on OPNsense | 100103 custom correlation rule | ![level 10](https://img.shields.io/badge/level-10-d29922?style=flat-square) | T1046 |
+| 4 | SMB password guessing (NetExec) against Windows | Wazuh agent | 60204 multiple logon failures, then 92652 network logon | ![level 10](https://img.shields.io/badge/level-10-d29922?style=flat-square) | T1110.001, T1078.003 |
 
-Scenarios 3 and 4 show why a SOC needs both layers: the scan was invisible to the host agent, and the SMB attack was invisible to the network IDS.
+> [!IMPORTANT]
+> Scenarios 3 and 4 show why a SOC needs both layers: the scan was invisible to the host agent, and the SMB attack was invisible to the network IDS.
 
 ---
 
 ## Topology
 
-```mermaid
-flowchart LR
-    NAT[(Internet / NAT)] --- WAN
-    subgraph OPN[OPNsense 26.7 + Suricata IDS]
-      WAN[WAN em0<br/>10.0.2.15]
-      LAN[LAN em1<br/>10.10.10.1/24]
-      TGT[TARGET em2<br/>10.10.20.1/24]
-    end
-    LAN --- KALI[Kali attacker<br/>10.10.10.142]
-    subgraph T[lab-target 10.10.20.0/24]
-      WAZUH[Wazuh server<br/>10.10.20.10]
-      LV[kali-victim<br/>10.10.20.20]
-      WV[win-victim<br/>10.10.20.30]
-      META[Metasploitable 2<br/>10.10.20.126]
-    end
-    TGT --- LV
-    TGT --- WV
-    TGT --- META
-    LV -. agent .-> WAZUH
-    WV -. agent + Sysmon .-> WAZUH
-    TGT -. Suricata EVE via syslog .-> WAZUH
-```
+<img src="images/topology.svg" alt="Lab topology: attacker, OPNsense, targets and Wazuh" width="100%"/>
 
 | Host | Role | Segment | IP |
 |---|---|---|---|
@@ -72,6 +68,8 @@ The target segment is blocked from going anywhere. The Wazuh server gets one exc
 
 ## 1. SSH brute force against Linux
 
+![level 12](https://img.shields.io/badge/level-12-f85149?style=flat-square) ![T1110.001](https://img.shields.io/badge/T1110.001-Password_Guessing-30363d?style=flat-square) ![agent](https://img.shields.io/badge/seen_by-Wazuh_agent-58a6ff?style=flat-square)
+
 ```bash
 # on kali-victim
 sudo systemctl enable --now ssh
@@ -91,9 +89,11 @@ hydra -l kali -P pass.txt -t 4 ssh://10.10.20.20
 | 5760 / 5557 | 5 | Single failed login (sshd / PAM) |
 | 5715 / 5501 | 3 | Successful login, session opened |
 
+> [!WARNING]
+> A first run with only 7 wrong passwords produced failures and a success but **no 5763 and no 40112**: the brute force rule needs 8 failures. A small or slow attack can stay under that threshold.
+
 **Findings**
 
-- A first run with only 7 wrong passwords produced failures and a success but **no 5763 and no 40112**: the brute force rule needs 8 failures. A small or slow attack can stay under that threshold.
 - The attacker is in `data.srcip` (10.10.10.142). `agent.ip` (10.10.20.20) is the victim that sent the log, an easy field to misread.
 - About two seconds passed between the first failure and the success: an automated tool, not a person typing.
 
@@ -102,6 +102,8 @@ hydra -l kali -P pass.txt -t 4 ssh://10.10.20.20
 ---
 
 ## 2. Backdoor admin account and encoded PowerShell on Windows
+
+![level 12](https://img.shields.io/badge/level-12-f85149?style=flat-square) ![T1136.001](https://img.shields.io/badge/T1136.001-Create_Account-30363d?style=flat-square) ![T1059.001](https://img.shields.io/badge/T1059.001-PowerShell-30363d?style=flat-square) ![sysmon](https://img.shields.io/badge/seen_by-Agent_%2B_Sysmon-bc8cff?style=flat-square)
 
 Simulates an attacker who already has a shell on win-victim and sets up persistence.
 
@@ -113,7 +115,8 @@ $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($cmd))
 powershell.exe -NoProfile -EncodedCommand $enc
 ```
 
-The lab VM runs Polish Windows, where the group is called `Administratorzy`, so `net localgroup Administrators` fails with error 1376. The well-known SID `S-1-5-32-544` works in every language, which is why attacker scripts use it.
+> [!TIP]
+> The lab VM runs Polish Windows, where the group is called `Administratorzy`, so `net localgroup Administrators` fails with error 1376. The well-known SID `S-1-5-32-544` works in every language, which is why attacker scripts use it.
 
 | Rule | Level | Source event | Meaning |
 |---|---|---|---|
@@ -136,6 +139,8 @@ The lab VM runs Polish Windows, where the group is called `Administratorzy`, so 
 ---
 
 ## 3. Network scan: Suricata alerts in Wazuh
+
+![level 10](https://img.shields.io/badge/level-10-d29922?style=flat-square) ![T1046](https://img.shields.io/badge/T1046-Network_Service_Discovery-30363d?style=flat-square) ![suricata](https://img.shields.io/badge/seen_by-Suricata_%E2%86%92_syslog-d29922?style=flat-square)
 
 ### Pipeline
 
@@ -187,6 +192,8 @@ One scan matched six ET SCAN signatures:
 
 Six level-10 alerts per scan means 300 alerts a day at 50 scans. The signature rule was lowered and a correlation rule added:
 
+<img src="images/noise-reduction.svg" alt="Correlation rule 100103 turns six scan alerts into one" width="100%"/>
+
 | Rule | Level | Fires on |
 |---|---|---|
 | 100100 | 0 | Any Suricata event from OPNsense (decoded, not alerted) |
@@ -205,7 +212,11 @@ Six level-10 alerts per scan means 300 alerts a day at 50 scans. The signature r
 </rule>
 ```
 
-`same_field src_ip` is needed because the JSON decoder creates a dynamic field `src_ip`, so the usual `<same_srcip/>` does not apply. My first draft had `frequency="60"` and no `timeframe`: that asks for 60 matches and would never fire. Testing with a real scan caught it.
+> [!NOTE]
+> `same_field src_ip` is needed because the JSON decoder creates a dynamic field `src_ip`, so the usual `<same_srcip/>` does not apply.
+
+> [!CAUTION]
+> My first draft had `frequency="60"` and no `timeframe`: that asks for 60 matches and would never fire. Testing with a real scan caught it.
 
 ![One alert after correlation](images/scan-after-correlation.png)
 
@@ -218,7 +229,10 @@ Six level-10 alerts per scan means 300 alerts a day at 50 scans. The signature r
 
 ## 4. SMB password guessing against Windows
 
-The plan was RDP brute force, but port 3389 was filtered and nothing listened on it: the VM turned out to be **Windows 11 Home, which has no RDP server**. Checking that the target runs the service at all is the same recon step an attacker takes. The scenario moved to SMB, which produces the same 4625/4624 events.
+![level 10](https://img.shields.io/badge/level-10-d29922?style=flat-square) ![T1110.001](https://img.shields.io/badge/T1110.001-Password_Guessing-30363d?style=flat-square) ![T1021.002](https://img.shields.io/badge/T1021.002-SMB-30363d?style=flat-square) ![agent](https://img.shields.io/badge/seen_by-Wazuh_agent-58a6ff?style=flat-square)
+
+> [!TIP]
+> The plan was RDP brute force, but port 3389 was filtered and nothing listened on it: the VM turned out to be **Windows 11 Home, which has no RDP server**. Checking that the target runs the service at all is the same recon step an attacker takes. The scenario moved to SMB, which produces the same 4625/4624 events.
 
 ```bash
 nmap -Pn -p 445 10.10.20.30
@@ -239,8 +253,10 @@ nxc smb 10.10.20.30 -u analyst -p passwords.txt
 **Findings**
 
 - `logonType` = 3, a network logon (2 is interactive, 10 is RDP). `ipAddress` = 10.10.10.142 on both the failures and the success.
-- **A built-in defense, visible in the data.** NetExec reported "NETBIOS connection timed out" for every wrong password, and the 4625 events are about 2 seconds apart. Windows 11 24H2 delays the reply after each failed SMB login to slow down brute force. The attempts were still checked and logged.
 - Suricata raised nothing: to the network this was ordinary SMB. The reverse of Scenario 3.
+
+> [!NOTE]
+> **A built-in defense, visible in the data.** NetExec reported "NETBIOS connection timed out" for every wrong password, and the 4625 events are about 2 seconds apart. Windows 11 24H2 delays the reply after each failed SMB login to slow down brute force. The attempts were still checked and logged.
 
 **Triage:** true positive, local admin `analyst` compromised from 10.10.10.142. MITRE T1110.001 Password Guessing, T1078.003 Local Accounts, T1021.002 SMB/Windows Admin Shares. Block the source, reset the password, check what the session touched, keep 445 closed to untrusted networks.
 
