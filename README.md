@@ -124,6 +124,8 @@ powershell.exe -NoProfile -EncodedCommand $enc
 | 60109 | 8 | 4720 | New user account created |
 | 92057 | | Sysmon 1 | PowerShell started PowerShell with a base64-encoded command |
 
+<img src="images/base64-decode.svg" alt="Decoding the base64 PowerShell command" width="100%"/>
+
 **Findings**
 
 - `subjectUserName` = analyst (who did it), `targetUserName` = backdoor (the new account).
@@ -149,6 +151,8 @@ powershell.exe -NoProfile -EncodedCommand $enc
 3. Wazuh accepts syslog from the firewall only: [`configs/ossec-remote-syslog.xml`](configs/ossec-remote-syslog.xml).
 
 ### Why a custom decoder
+
+<img src="images/decoder-pipeline.svg" alt="Suricata log fails the built-in decoders, then passes the custom decoder and rules" width="100%"/>
 
 The messages arrived (checked with `tcpdump`) but raised no alerts. A raw message looks like this:
 
@@ -249,6 +253,8 @@ nxc smb 10.10.20.30 -u analyst -p passwords.txt
 | 18:06:26 | 60204 | 10 | 4625 x N | Multiple Windows logon failures |
 | 18:06:11 to 18:06:24 | 60122 | 5 | 4625 | Logon failure, one per wrong password |
 | 18:06:03 | 92652 | 6 | 4624, logon type 3 | Anonymous logon: NetExec's initial null-session probe |
+
+<img src="images/bruteforce-race.svg" alt="SSH versus SMB brute force timeline, both rules fire on the 8th failure" width="100%"/>
 
 **Findings**
 
