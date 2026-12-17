@@ -1,0 +1,9 @@
+<!--
+  Added to C:\Program Files (x86)\ossec-agent\ossec.conf on win-victim,
+  before the closing </ossec_config>. Sysmon uses the SwiftOnSecurity config.
+-->
+
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>

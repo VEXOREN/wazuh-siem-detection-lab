@@ -1,0 +1,12 @@
+<!--
+  Added to /var/ossec/etc/ossec.conf on the Wazuh server,
+  below the existing <remote> block for agents (1514/tcp).
+  Accepts syslog only from the OPNsense TARGET interface.
+-->
+
+<remote>
+  <connection>syslog</connection>
+  <port>514</port>
+  <protocol>udp</protocol>
+  <allowed-ips>10.10.20.1</allowed-ips>
+</remote>

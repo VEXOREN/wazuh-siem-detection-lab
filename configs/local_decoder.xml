@@ -1,0 +1,16 @@
+<!--
+  OPNsense Suricata alerts received over syslog.
+  Example message:
+  Dec 17 22:35:36 OPNsense.internal suricata[68085]: {"timestamp":"...","event_type":"alert",...}
+  The built-in JSON decoder only takes lines that are pure JSON,
+  so this decoder keys on the program name and parses the JSON body.
+-->
+
+<decoder name="opnsense-suricata">
+  <program_name>^suricata</program_name>
+</decoder>
+
+<decoder name="opnsense-suricata-json">
+  <parent>opnsense-suricata</parent>
+  <plugin_decoder>JSON_Decoder</plugin_decoder>
+</decoder>
